@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر إلكتروني - نظام الطلبات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #1cc88a;
+            --dark-color: #2e59d9;
+            --light-color: #f8f9fc;
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8f9fc;
+            padding-top: 56px;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--dark-color) 100%);
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            border: 1px solid #e3e6f0;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 700;
+        }
+        
+        .order-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #f6c23e;
+            color: #fff;
+        }
+        
+        .status-completed {
+            background-color: var(--secondary-color);
+            color: #fff;
+        }
+        
+        .status-cancelled {
+            background-color: #e74a3b;
+            color: #fff;
+        }
+        
+        .order-item {
+            border-bottom: 1px solid #e3e6f0;
+            padding: 15px 0;
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            background-color: white;
+        }
+        
+        .footer {
+            background-color: #2e59d9;
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .alert {
+            border-radius: 10px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 60px 0;
+            }
+            
+            .login-container {
+                margin: 50px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" id="homeLink">
+                <i class="fas fa-shopping-bag me-2"></i>متجرنا الإلكتروني
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="homeNavLink">الرئيسية</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="productsNavLink">المنتجات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="ordersNavLink">طلباتي</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav" id="authNav">
+                    <!-- سيتم تعبئته ديناميكياً بناءً على حالة المستخدم -->
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- محتوى الصفحة الرئيسية -->
+    <div id="homePage" class="page-content">
+        <section class="hero-section text-center">
+            <div class="container">
+                <h1 class="display-4 mb-4">مرحباً بك في متجرنا الإلكتروني</h1>
+                <p class="lead mb-4">استمتع بتجربة تسوق فريدة مع أفضل المنتجات والعروض الحصرية</p>
+                <a href="#" class="btn btn-light btn-lg" id="shopNowBtn">تسوق الآن</a>
+            </div>
+        </section>
+
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="fas fa-shipping-fast fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">شحن سريع</h5>
+                            <p class="card-text">استلم طلباتك في أسرع وقت ممكن مع خدمة الشحن السريع</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">دفع آمن</h5>
+                            <p class="card-text">نضمن لك أمان عمليات الدفع مع أحدث أنظمة الحماية</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="fas fa-headset fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">دعم فني</h5>
+                            <p class="card-text">فريق دعم فني متاح على مدار الساعة لمساعدتك</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة الطلبات -->
+    <div id="ordersPage" class="page-content" style="display: none;">
+        <div class="container mt-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>طلباتي</h2>
+                <button class="btn btn-primary" id="createOrderBtn">
+                    <i class="fas fa-plus me-1"></i> إنشاء طلب من السلة
+                </button>
+            </div>
+
+            <div id="ordersAlert"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">قائمة الطلبات</h5>
+                </div>
+                <div class="card-body">
+                    <div id="ordersLoading" class="loading" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">جاري التحميل...</span>
+                        </div>
+                        <p>جاري تحميل الطلبات...</p>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>التاريخ</th>
+                                    <th>المبلغ الإجمالي</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTable">
+                                <!-- سيتم ملء البيانات من خلال JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة تفاصيل الطلب -->
+    <div id="orderDetailsPage" class="page-content" style="display: none;">
+        <div class="container mt-5">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#" id="backToOrdersLink">طلباتي</a></li>
+                    <li class="breadcrumb-item active">تفاصيل الطلب</li>
+                </ol>
+            </nav>
+
+            <div id="orderDetailsAlert"></div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">تفاصيل الطلب #<span id="orderId">12345</span></h5>
+                            <span class="order-status" id="orderStatus">مكتمل</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="orderDetailsLoading" class="loading" style="display: none;">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">جاري التحميل...</span>
+                                </div>
+                                <p>جاري تحميل تفاصيل الطلب...</p>
+                            </div>
+                            <div id="orderItemsList">
+                                <!-- سيتم ملء عناصر الطلب من خلال JavaScript -->
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <strong>المبلغ الإجمالي:</strong>
+                                <strong id="orderTotal">250.00 ر.س</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">معلومات التوصيل</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>الاسم:</strong> <span id="userName">محمد أحمد</span></p>
+                            <p><strong>العنوان:</strong> <span id="userAddress">الرياض، حي العليا، شارع الملك فهد</span></p>
+                            <p><strong>الهاتف:</strong> <span id="userPhone">0551234567</span></p>
+                            <p><strong>طريقة الدفع:</strong> <span id="paymentMethod">بطاقة ائتمان</span></p>
+                            <p><strong>حالة الدفع:</strong> <span id="paymentStatus">مدفوع</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة تسجيل الدخول -->
+    <div id="loginPage" class="page-content" style="display: none;">
+        <div class="login-container">
+            <h2 class="text-center mb-4">تسجيل الدخول</h2>
+            <div id="loginAlert"></div>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="email" class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-control" id="email" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">كلمة المرور</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+                </div>
+                <div class="text-center mt-3">
+                    <p>ليس لديك حساب؟ <a href="#" id="registerLink">إنشاء حساب جديد</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h5>متجرنا الإلكتروني</h5>
+                    <p>نقدم لكم أفضل المنتجات بأفضل الأسعار مع خدمة عملاء متميزة.</p>
+                    <div class="social-links">
+                        <a href="#" class="text-light me-2"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-light me-2"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-light me-2"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 mb-4">
+                    <h5>روابط سريعة</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light">الرئيسية</a></li>
+                        <li><a href="#" class="text-light">المنتجات</a></li>
+                        <li><a href="#" class="text-light">من نحن</a></li>
+                        <li><a href="#" class="text-light">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 mb-4">
+                    <h5>خدمة العملاء</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light">الأسئلة الشائعة</a></li>
+                        <li><a href="#" class="text-light">الشحن والتوصيل</a></li>
+                        <li><a href="#" class="text-light">الإرجاع والاستبدال</a></li>
+                        <li><a href="#" class="text-light">سياسة الخصوصية</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 mb-4">
+                    <h5>اتصل بنا</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-map-marker-alt me-2"></i> الرياض، السعودية</li>
+                        <li><i class="fas fa-phone me-2"></i> 920000000</li>
+                        <li><i class="fas fa-envelope me-2"></i> info@store.com</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>© 2023 متجرنا الإلكتروني. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // إعدادات API
+        const API_BASE_URL = 'http://localhost:8000'; // تغيير هذا حسب عنوان خادمك
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+        // وظائف API
+        const api = {
+            // تسجيل الدخول
+            async login(email, password) {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }),
+                });
+                
+                if (!response.ok) {
+                    throw new Error('فشل تسجيل الدخول');
+                }
+                
+                return await response.json();
+            },
+            
+            // الحصول على جميع الطلبات
+            async getOrders() {
+                const response = await fetch(`${API_BASE_URL}/api/orders`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (!response.ok) {
+                    throw new Error('فشل في جلب الطلبات');
+                }
+                
+                return await response.json();
+            },
+            
+            // الحصول على طلب محدد
+            async getOrder(orderId) {
+                const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+                
+                if (!response.ok) {
+                    throw new Error('فشل في جلب تفاصيل الطلب');
+                }
+                
+                return await response.json();
+            },
+            
+            // إنشاء طلب جديد من السلة
+            async createOrder() {
+                const response = await fetch(`${API_BASE_URL}/api/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'فشل في إنشاء الطلب');
+                }
+                
+                return await response.json();
+            }
+        };
+
+        // وظائف للتنقل بين الصفحات
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+            document.getElementById(pageId).style.display = 'block';
+            updateNavigation();
+        }
+
+        // تحديث شريط التنقل بناءً على حالة المستخدم
+        function updateNavigation() {
+            const authNav = document.getElementById('authNav');
+            
+            if (authToken && currentUser) {
+                authNav.innerHTML = `
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i> ${currentUser.name || currentUser.email}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">الملف الشخصي</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logoutBtn">تسجيل الخروج</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="badge bg-danger">0</span>
+                        </a>
+                    </li>
+                `;
+                
+                // إضافة مستمع حدث لتسجيل الخروج
+                document.getElementById('logoutBtn').addEventListener('click', logout);
+            } else {
+                authNav.innerHTML = `
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="loginNavLink">تسجيل الدخول</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-shopping-cart"></i>
+                        </a>
+                    </li>
+                `;
+                
+                // إضافة مستمع حدث لتسجيل الدخول
+                document.getElementById('loginNavLink').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showPage('loginPage');
+                });
+            }
+        }
+
+        // تسجيل الدخول
+        async function login(email, password) {
+            try {
+                const data = await api.login(email, password);
+                authToken = data.access_token;
+                currentUser = data.user;
+                
+                // حفظ بيانات الجلسة
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                showAlert('loginAlert', 'تم تسجيل الدخول بنجاح', 'success');
+                showPage('homePage');
+            } catch (error) {
+                showAlert('loginAlert', error.message, 'danger');
+            }
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            showPage('loginPage');
+        }
+
+        // جلب وعرض الطلبات
+        async function loadOrders() {
+            const ordersTable = document.getElementById('ordersTable');
+            const ordersLoading = document.getElementById('ordersLoading');
+            
+            ordersTable.innerHTML = '';
+            ordersLoading.style.display = 'block';
+            
+            try {
+                const orders = await api.getOrders();
+                ordersLoading.style.display = 'none';
+                
+                if (orders.length === 0) {
+                    ordersTable.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center">لا توجد طلبات</td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                orders.forEach(order => {
+                    const statusClass = `status-${order.status || 'pending'}`;
+                    const statusText = getStatusText(order.status);
+                    const orderDate = new Date(order.created_at || order.date).toLocaleDateString('ar-SA');
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>#${order.id}</td>
+                        <td>${orderDate}</td>
+                        <td>${order.total_amount ? order.total_amount.toFixed(2) : '0.00'} ر.س</td>
+                        <td><span class="order-status ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary view-order" data-id="${order.id}">
+                                <i class="fas fa-eye"></i> عرض
+                            </button>
+                        </td>
+                    `;
+                    ordersTable.appendChild(row);
+                });
+                
+                // إضافة مستمعات الأحداث لأزرار العرض
+                document.querySelectorAll('.view-order').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const orderId = this.getAttribute('data-id');
+                        viewOrderDetails(orderId);
+                    });
+                });
+            } catch (error) {
+                ordersLoading.style.display = 'none';
+                showAlert('ordersAlert', error.message, 'danger');
+            }
+        }
+
+        // عرض تفاصيل الطلب
+        async function viewOrderDetails(orderId) {
+            const orderDetailsLoading = document.getElementById('orderDetailsLoading');
+            const orderItemsList = document.getElementById('orderItemsList');
+            
+            orderItemsList.innerHTML = '';
+            orderDetailsLoading.style.display = 'block';
+            
+            try {
+                const order = await api.getOrder(orderId);
+                orderDetailsLoading.style.display = 'none';
+                
+                document.getElementById('orderId').textContent = order.id;
+                document.getElementById('orderTotal').textContent = `${order.total_amount ? order.total_amount.toFixed(2) : '0.00'} ر.س`;
+                
+                // تحديث حالة الطلب
+                const orderStatus = document.getElementById('orderStatus');
+                orderStatus.textContent = getStatusText(order.status);
+                orderStatus.className = `order-status status-${order.status || 'pending'}`;
+                
+                // عرض عناصر الطلب
+                if (order.order_items && order.order_items.length > 0) {
+                    order.order_items.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'order-item';
+                        itemElement.innerHTML = `
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>${item.product ? item.product.name : 'منتج'}</h6>
+                                    <p class="text-muted">الكمية: ${item.quantity}</p>
+                                    <p class="text-muted">السعر: ${item.price_at_order ? item.price_at_order.toFixed(2) : '0.00'} ر.س</p>
+                                </div>
+                                <div>
+                                    <strong>${((item.price_at_order || 0) * (item.quantity || 1)).toFixed(2)} ر.س</strong>
+                                </div>
+                            </div>
+                        `;
+                        orderItemsList.appendChild(itemElement);
+                    });
+                } else {
+                    orderItemsList.innerHTML = '<p class="text-center">لا توجد عناصر في هذا الطلب</p>';
+                }
+                
+                showPage('orderDetailsPage');
+            } catch (error) {
+                orderDetailsLoading.style.display = 'none';
+                showAlert('orderDetailsAlert', error.message, 'danger');
+            }
+        }
+
+        // إنشاء طلب جديد
+        async function createOrder() {
+            try {
+                const order = await api.createOrder();
+                showAlert('ordersAlert', 'تم إنشاء الطلب بنجاح', 'success');
+                loadOrders(); // إعادة تحميل قائمة الطلبات
+            } catch (error) {
+                showAlert('ordersAlert', error.message, 'danger');
+            }
+        }
+
+        // وظيفة مساعدة لعرض التنبيهات
+        function showAlert(containerId, message, type) {
+            const alertContainer = document.getElementById(containerId);
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // إزالة التنبيه تلقائياً بعد 5 ثوان
+            setTimeout(() => {
+                const alert = alertContainer.querySelector('.alert');
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        // وظيفة مساعدة لتحويل حالة الطلب إلى نص
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'قيد المعالجة',
+                'completed': 'مكتمل',
+                'cancelled': 'ملغي'
+            };
+            return statusMap[status] || 'قيد المعالجة';
+        }
+
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            // إعداد مستمعات الأحداث للتنقل
+            document.getElementById('homeLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('homePage');
+            });
+            
+            document.getElementById('homeNavLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('homePage');
+            });
+            
+            document.getElementById('ordersNavLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (authToken) {
+                    showPage('ordersPage');
+                    loadOrders();
+                } else {
+                    showPage('loginPage');
+                }
+            });
+            
+            document.getElementById('shopNowBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (authToken) {
+                    // الانتقال إلى صفحة المنتجات (غير مطورة بعد)
+                    showPage('ordersPage');
+                    loadOrders();
+                } else {
+                    showPage('loginPage');
+                }
+            });
+            
+            document.getElementById('backToOrdersLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('ordersPage');
+                loadOrders();
+            });
+            
+            document.getElementById('createOrderBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                createOrder();
+            });
+            
+            // مستمع حدث لتسجيل الدخول
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                login(email, password);
+            });
+            
+            // تحديد الصفحة الأولى المعروضة
+            if (authToken && currentUser) {
+                showPage('homePage');
+            } else {
+                showPage('loginPage');
+            }
+            
+            updateNavigation();
+        });
+    </script>
+</body>
+</html>
